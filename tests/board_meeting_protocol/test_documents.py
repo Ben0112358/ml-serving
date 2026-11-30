@@ -99,3 +99,35 @@ def test_pdf_and_odt_build():
     assert pdf_type == "application/pdf"
     assert odt[:2] == b"PK"
     assert "opendocument" in odt_type
+
+
+def test_docx_heading_markers_map_to_heading_levels():
+    raw, _media = build_document(
+        "protocol.docx",
+        "# Opening\n## Budget\n### Vote\nThe board approved it.",
+    )
+    paragraphs = Document(io.BytesIO(raw)).paragraphs
+    assert [p.style.name for p in paragraphs[:3]] == [
+        "Heading 1",
+        "Heading 2",
+        "Heading 3",
+    ]
+    assert [p.text for p in paragraphs] == [
+        "Opening",
+        "Budget",
+        "Vote",
+        "The board approved it.",
+    ]
+    assert not paragraphs[3].style.name.startswith("Heading")
+
+
+def test_docx_hash_without_space_is_not_a_heading():
+    raw, _media = build_document("protocol.docx", "#budget item")
+    paragraph = Document(io.BytesIO(raw)).paragraphs[0]
+    assert paragraph.text == "#budget item"
+    assert not paragraph.style.name.startswith("Heading")
+
+
+def test_fresh_odt_drops_heading_marker():
+    raw, _media = build_document("protocol.odt", "## Budget\nApproved")
+    assert extract_text("protocol.odt", raw) == "Budget\nApproved"
