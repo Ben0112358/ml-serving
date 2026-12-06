@@ -59,6 +59,12 @@ export DOCKER_NETWORK_NAME=<network_name>
 export SERVING_PORT=<port_number>
 ```
 
+Every image build copies in a local `ml-training` checkout, so also set the directory that contains it (the parent of the `ml-training` checkout):
+
+```bash
+export ML_WORKSPACE_ROOT=/absolute/path/to/workspace_root
+```
+
 ---
 
 ## Containerized run (more control)
@@ -69,6 +75,7 @@ export SERVING_PORT=<port_number>
 export ML_HOMELAB_ROOT=/path/to/ml_homelab_root
 export DOCKER_NETWORK_NAME=<network_name>
 export SERVING_PORT=<port_number>
+export ML_WORKSPACE_ROOT=/path/to/workspace_root
 docker-compose -f docker-compose.<project_name>.yaml -p "<project_name>_<mode>" build --no-cache
 docker-compose -f docker-compose.<project_name>.yaml -p "<project_name>_<mode>" up
 ```
@@ -97,6 +104,7 @@ Run `ml-serving` locally with sensible defaults:
 export ML_HOMELAB_ROOT=/path/to/ml_homelab_root
 export DOCKER_NETWORK_NAME=<network_name>
 export SERVING_PORT=<port_number>
+export ML_WORKSPACE_ROOT=/path/to/workspace_root
 python -m ml_serving.<project_name>
 ```
 
@@ -106,6 +114,7 @@ Or with more control over directories and outputs:
 export ML_HOMELAB_ROOT=/path/to/ml_homelab_root
 export DOCKER_NETWORK_NAME=<network_name>
 export SERVING_PORT=<port_number>
+export ML_WORKSPACE_ROOT=/path/to/workspace_root
 export MODEL_DIR=/path/to/models
 export LOGS_DIR=/path/to/logs
 export OUTPUT_SUFFIX=some_suffix
@@ -113,6 +122,7 @@ export OUTPUT_SUFFIX=some_suffix
 python -m ml_serving.<project_name>
 ```
 Also here, the serving container exposes the API on `localhost:$SERVING_PORT`.  
+`python -m ml_serving.<project_name>` runs `docker compose -f docker-compose.<project_name>.yaml up --build` (with `-d` for `investing_allocation_optimizer`), so run it from the repository root and with `ML_WORKSPACE_ROOT` set as above.
 
 ---
 
