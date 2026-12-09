@@ -14,11 +14,11 @@ if ENV_VAR_CONFIG_PATH and pl.Path(ENV_VAR_CONFIG_PATH).exists():
         CONFIG = yaml.safe_load(f) or {}
 
 MODEL_DIR = pl.Path(
-    CONFIG.get("paths", {}).get("models")
+    (CONFIG.get("paths") or {}).get("models")
     or (ENV_VAR_ML_HOMELAB_ROOT / os.environ.get("MODEL_DIR", ""))
 )
 LOGS_DIR = pl.Path(
-    CONFIG.get("paths", {}).get("data_logs")
+    (CONFIG.get("paths") or {}).get("data_logs")
     or (ENV_VAR_ML_HOMELAB_ROOT / os.environ.get("LOGS_DIR", ""))
 )
 
