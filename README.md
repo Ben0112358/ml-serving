@@ -43,7 +43,7 @@ ml-serving/
 
 - **OS**: Linux or macOS  
 - **Docker**: Installed and running  
-- **Python**: 3.13 (`>=3.13,<3.14`); use `poetry install --sync`  
+- **Python**: 3.13 (`>=3.13,<3.14`); use `poetry sync`  
 - **Poetry**: For dependency management  
 
 Set the base directory where shared ML assets and configs are stored:
@@ -90,7 +90,7 @@ export OUTPUT_SUFFIX=some_suffix
 
 **Notes**:
 - The serving container exposes the API on `localhost:$SERVING_PORT`.  
-- This mode is a lightweight wrapper around docker-compose.<project_name>.yaml for convenience during development.
+- Relative `MODEL_DIR` and `LOGS_DIR` values (default `models` and `logs/serving`) resolve under `ML_HOMELAB_ROOT`, which is the directory mounted into the container. When `CONFIG_PATH` points to an existing YAML file with `paths.models` or `paths.data_logs`, those values override `MODEL_DIR` and `LOGS_DIR`; missing or empty entries fall back to the environment variables.
 - The image will have name `${PROJECT_NAME:-<project_name>}_${MODE:-local}_serving:latest`. If this is not what you want, you need to export `PROJECT_NAME` and `MODE` to suit your needs.
 - The image installs `ml-training` from `$ML_WORKSPACE_ROOT/ml-training` at build time. A dev pipeline run uses the copied local checkout. A prod run uses the cloned GitHub `main`. A direct compose build needs `ML_WORKSPACE_ROOT` set to the parent of the checkouts.
 
@@ -159,10 +159,12 @@ Serves a portfolio allocation optimizer trained in `ml-training`. At startup it 
 
 ## Testing
 
-Run unit tests with Poetry:
+Run unit tests and lint checks with Poetry:
 
 ```bash
 poetry run pytest tests/
+poetry run black --check .
+poetry run flake8 .
 ```
 
 ## CI
