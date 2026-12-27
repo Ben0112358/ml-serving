@@ -83,6 +83,48 @@ def test_oversized_archive_is_rejected_as_bad_request(
     assert caught.value.detail == f"Could not read {filename}"
 
 
+def _mark_member_names_utf8_invalid(part):
+    import struct
+
+    from ml_serving.board_meeting_protocol.serving import FilePart
+
+    raw = bytearray(base64.b64decode(part.content_base64))
+    offset = raw.find(b"PK\x01\x02")
+    flags = struct.unpack_from("<H", raw, offset + 8)[0]
+    struct.pack_into("<H", raw, offset + 8, flags | 0x800)
+    raw[offset + 46] = 0xFF
+    return FilePart(
+        filename=part.filename,
+        content_base64=base64.b64encode(bytes(raw)).decode("ascii"),
+    )
+
+
+@pytest.mark.parametrize("filename", ["minutes.docx", "minutes.odt"])
+def test_archive_with_undecodable_member_name_is_rejected_as_bad_request(
+    ml_serving_env, filename
+):
+    from ml_serving.board_meeting_protocol.serving import _text_of
+
+    part = _mark_member_names_utf8_invalid(_document_part(filename))
+    with pytest.raises(HTTPException) as caught:
+        _text_of(part)
+    assert caught.value.status_code == 400
+
+
+def test_archive_template_with_undecodable_member_name_is_bad_request(
+    ml_serving_env,
+):
+    from ml_serving.board_meeting_protocol.serving import (
+        RowIn,
+        _style_template,
+    )
+
+    part = _mark_member_names_utf8_invalid(_document_part("finished.docx"))
+    with pytest.raises(HTTPException) as caught:
+        _style_template([RowIn(middle=part)], "new.docx")
+    assert caught.value.status_code == 400
+
+
 def test_oversized_archive_template_is_rejected_as_bad_request(
     ml_serving_env,
 ):
