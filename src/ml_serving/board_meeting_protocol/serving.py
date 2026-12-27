@@ -80,7 +80,7 @@ def _archive_within_limits(data: bytes) -> bool:
     try:
         with zipfile.ZipFile(io.BytesIO(data)) as archive:
             members = archive.infolist()
-    except zipfile.BadZipFile:
+    except (zipfile.BadZipFile, UnicodeDecodeError):
         return False
     if len(members) > MAX_ARCHIVE_MEMBERS:
         return False
